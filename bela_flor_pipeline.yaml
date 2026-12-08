@@ -1,0 +1,50 @@
+resources:
+  jobs:
+    bela_flor_pipeline:
+      name: bela_flor_pipeline
+      email_notifications:
+        on_failure:
+          - elainealvc@gmail.com
+      schedule:
+        quartz_cron_expression: 2 0 6 * * ?
+        timezone_id: America/Fortaleza
+        pause_status: PAUSED
+      tasks:
+        - task_key: 01_bronze
+          notebook_task:
+            notebook_path: /Workspace/Users/elainealvc@gmail.com/Trabalho Final/01_bronze
+            source: WORKSPACE
+          max_retries: 2
+          min_retry_interval_millis: 0
+          disable_auto_optimization: true
+          email_notifications:
+            on_failure:
+              - elainealvc@gmail.com
+        - task_key: 02_silver
+          depends_on:
+            - task_key: 01_bronze
+          notebook_task:
+            notebook_path: /Workspace/Users/elainealvc@gmail.com/Trabalho Final/02_silver
+            source: WORKSPACE
+          min_retry_interval_millis: 900000
+          disable_auto_optimization: true
+        - task_key: 03_qualidade
+          depends_on:
+            - task_key: 02_silver
+          notebook_task:
+            notebook_path: /Workspace/Users/elainealvc@gmail.com/Trabalho Final/03_qualidade
+            source: WORKSPACE
+          min_retry_interval_millis: 900000
+          disable_auto_optimization: true
+        - task_key: 04_gold
+          depends_on:
+            - task_key: 03_qualidade
+          notebook_task:
+            notebook_path: /Workspace/Users/elainealvc@gmail.com/Trabalho Final/04_gold
+            source: WORKSPACE
+          min_retry_interval_millis: 900000
+          disable_auto_optimization: true
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
+      parent_path: /Workspace/Users/elainealvc@gmail.com
